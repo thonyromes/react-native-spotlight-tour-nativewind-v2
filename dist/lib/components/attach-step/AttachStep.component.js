@@ -8,24 +8,16 @@ import { SpotlightTourContext } from "../../SpotlightTour.context";
  * @returns an AttachStep React element
  */
 export function AttachStep({ children, index }) {
-    const { changeSpot, current, safeAreaInsets, useSafeArea } = useContext(SpotlightTourContext);
+    const { changeSpot, current } = useContext(SpotlightTourContext);
     const ref = useRef(null);
     const updateSpot = useCallback(() => {
         const indexes = typeof index === "number" ? [index] : index;
         if (current !== undefined && indexes.includes(current)) {
             ref.current?.measureInWindow((x, y, width, height) => {
-                // Adjust coordinates if safe area is enabled and insets are available
-                let adjustedX = x;
-                let adjustedY = y;
-                if (useSafeArea && safeAreaInsets) {
-                    // Adjust position relative to the safe area
-                    adjustedX = x - safeAreaInsets.left;
-                    adjustedY = y - safeAreaInsets.top;
-                }
-                changeSpot({ height, width, x: adjustedX, y: adjustedY });
+                changeSpot({ height, width, x, y });
             });
         }
-    }, [changeSpot, current, JSON.stringify(index), useSafeArea, safeAreaInsets]);
+    }, [changeSpot, current, JSON.stringify(index)]);
     const onLayout = useCallback((event) => {
         updateSpot();
         children.props.onLayout?.(event);

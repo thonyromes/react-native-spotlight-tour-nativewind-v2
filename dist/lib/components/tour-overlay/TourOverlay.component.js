@@ -9,17 +9,9 @@ import { Css, DEFAULT_ARROW, arrowCss } from "./TourOverlay.styles";
 import { CircleShape } from "./shapes/CircleShape.component";
 import { RectShape } from "./shapes/RectShape.component";
 export const TourOverlay = forwardRef((props, ref) => {
-    const { backdropOpacity, color, current, motion, nativeDriver, onBackdropPress, shape, spot, tourStep, useSafeArea = false, ...tooltipProps } = props;
-    const { goTo, next, pause, previous, resume, start, steps, stop, safeAreaInsets: contextSafeAreaInsets, useSafeArea: contextUseSafeArea } = useContext(SpotlightTourContext);
+    const { backdropOpacity, color, current, motion, nativeDriver, onBackdropPress, shape, spot, tourStep, ...tooltipProps } = props;
+    const { goTo, next, pause, previous, resume, start, steps, stop } = useContext(SpotlightTourContext);
     const arrowRef = useRef(null);
-    // Use safe area insets from context or fallback to no insets
-    const safeAreaInsets = useMemo(() => {
-        const shouldUseSafeArea = useSafeArea ?? contextUseSafeArea;
-        if (!shouldUseSafeArea || !contextSafeAreaInsets) {
-            return { top: 0, bottom: 0, left: 0, right: 0 };
-        }
-        return contextSafeAreaInsets;
-    }, [useSafeArea, contextUseSafeArea, contextSafeAreaInsets]);
     const floating = useMemo(() => ({
         arrow: tourStep.arrow ?? tooltipProps.arrow,
         flip: tourStep.flip ?? tooltipProps.flip,
@@ -32,30 +24,6 @@ export const TourOverlay = forwardRef((props, ref) => {
     }, [floating]);
     const { floatingStyles, middlewareData, placement, refs } = useFloating(floatingOptions);
     const tooltipOpacity = useRef(new Animated.Value(0));
-    // Calculate overlay dimensions with safe area adjustments
-    const overlayDimensions = useMemo(() => {
-        const fullWidth = vw(100);
-        const fullHeight = vh(100);
-        const shouldUseSafeArea = useSafeArea ?? contextUseSafeArea;
-        if (shouldUseSafeArea && contextSafeAreaInsets) {
-            return {
-                width: fullWidth,
-                height: fullHeight,
-                viewBoxWidth: fullWidth - safeAreaInsets.left - safeAreaInsets.right,
-                viewBoxHeight: fullHeight - safeAreaInsets.top - safeAreaInsets.bottom,
-                offsetX: safeAreaInsets.left,
-                offsetY: safeAreaInsets.top,
-            };
-        }
-        return {
-            width: fullWidth,
-            height: fullHeight,
-            viewBoxWidth: fullWidth,
-            viewBoxHeight: fullHeight,
-            offsetX: 0,
-            offsetY: 0,
-        };
-    }, [useSafeArea, contextUseSafeArea, contextSafeAreaInsets, safeAreaInsets]);
     const stepMotion = useMemo(() => {
         return tourStep.motion ?? motion;
     }, [tourStep, motion]);
@@ -125,10 +93,7 @@ export const TourOverlay = forwardRef((props, ref) => {
             });
         },
     }), [current, useNativeDriver]);
-    return (_jsx(Modal, { animationType: "fade", presentationStyle: "overFullScreen", supportedOrientations: ["portrait", "landscape", "landscape-left", "landscape-right", "portrait-upside-down"], transparent: true, visible: current !== undefined, children: _jsxs(View, { testID: "Overlay View", style: [Css.overlayView, {
-                    height: overlayDimensions.height,
-                    width: overlayDimensions.width
-                }], children: [_jsxs(Svg, { testID: "Spot Svg", height: overlayDimensions.height, width: overlayDimensions.width, viewBox: `${overlayDimensions.offsetX} ${overlayDimensions.offsetY} ${overlayDimensions.viewBoxWidth} ${overlayDimensions.viewBoxHeight}`, onPress: handleBackdropPress, shouldRasterizeIOS: true, renderToHardwareTextureAndroid: true, children: [_jsx(Defs, { children: _jsxs(Mask, { id: "mask", x: overlayDimensions.offsetX, y: overlayDimensions.offsetY, height: overlayDimensions.viewBoxHeight, width: overlayDimensions.viewBoxWidth, children: [_jsx(Rect, { x: overlayDimensions.offsetX, y: overlayDimensions.offsetY, height: overlayDimensions.viewBoxHeight, width: overlayDimensions.viewBoxWidth, fill: "#fff" }), _jsx(ShapeMask, { spot: spot, setReference: refs.setReference, motion: stepMotion, padding: shapeOptions.padding, useNativeDriver: useNativeDriver })] }) }), _jsx(Rect, { x: overlayDimensions.offsetX, y: overlayDimensions.offsetY, height: overlayDimensions.viewBoxHeight, width: overlayDimensions.viewBoxWidth, fill: color, mask: "url(#mask)", opacity: backdropOpacity })] }), current !== undefined && (_jsxs(Animated.View, { ref: refs.setFloating, testID: "Tooltip View", style: { ...floatingStyles, opacity: tooltipOpacity.current }, children: [_jsx(tourStep.render, { current: current, isFirst: current === 0, isLast: current === steps.length - 1, next: next, previous: previous, stop: stop, pause: pause, resume: resume, goTo: goTo }), floating.arrow !== false && (_jsx(View, { style: [
+    return (_jsx(Modal, { animationType: "fade", presentationStyle: "overFullScreen", supportedOrientations: ["portrait", "landscape", "landscape-left", "landscape-right", "portrait-upside-down"], transparent: true, visible: current !== undefined, children: _jsxs(View, { testID: "Overlay View", style: Css.overlayView, children: [_jsxs(Svg, { testID: "Spot Svg", height: vh(100), width: vw(100), viewBox: `0 0 ${vw(100)} ${vh(100)}`, onPress: handleBackdropPress, shouldRasterizeIOS: true, renderToHardwareTextureAndroid: true, children: [_jsx(Defs, { children: _jsxs(Mask, { id: "mask", x: 0, y: 0, height: "100%", width: "100%", children: [_jsx(Rect, { height: vh(100), width: vw(100), fill: "#fff" }), _jsx(ShapeMask, { spot: spot, setReference: refs.setReference, motion: stepMotion, padding: shapeOptions.padding, useNativeDriver: useNativeDriver })] }) }), _jsx(Rect, { height: vh(100), width: vw(100), fill: color, mask: "url(#mask)", opacity: backdropOpacity })] }), current !== undefined && (_jsxs(Animated.View, { ref: refs.setFloating, testID: "Tooltip View", style: { ...floatingStyles, opacity: tooltipOpacity.current }, children: [_jsx(tourStep.render, { current: current, isFirst: current === 0, isLast: current === steps.length - 1, next: next, previous: previous, stop: stop, pause: pause, resume: resume, goTo: goTo }), floating.arrow !== false && (_jsx(View, { style: [
                                 Css.tooltipArrow,
                                 arrowCss({
                                     arrow: typeof floating.arrow !== "boolean"

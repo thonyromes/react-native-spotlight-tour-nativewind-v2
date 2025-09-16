@@ -1,5 +1,5 @@
 import { type ReactElement, type ReactNode, type RefObject } from "react";
-import { type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
+import type { LayoutChangeEvent, StyleProp, ViewStyle } from "react-native";
 export interface ChildProps {
     /**
      * A React children, if any.
